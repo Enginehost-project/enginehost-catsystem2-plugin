@@ -4,7 +4,7 @@ android {
     namespace = "dev.enginehost.plugin.godot"
     compileSdk = 36
     defaultConfig {
-        applicationId = "dev.enginehost.plugin.godot.slot1"
+        applicationId = "dev.enginehost.plugin.godot.v471.slot1"
         minSdk = 26
         targetSdk = 34
         versionCode = 1

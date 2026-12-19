@@ -1,5 +1,8 @@
 package dev.enginehost.plugin.godot;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.godotengine.godot.GodotActivity;
 
 import java.io.File;
@@ -13,6 +16,7 @@ public final class EngineHostGodotActivity extends GodotActivity {
     public List<String> getCommandLine() {
         List<String> arguments = new ArrayList<>(super.getCommandLine());
         try {
+            validateEngineRequest();
             File root = gameRoot();
             File pack = selectedPack(root);
             if (pack != null) {
@@ -24,10 +28,35 @@ public final class EngineHostGodotActivity extends GodotActivity {
             } else {
                 throw new IOException("Godot game folder has no project.godot or selected PCK/ZIP");
             }
+            appendConfiguredArguments(arguments);
         } catch (IOException exception) {
             throw new IllegalArgumentException(exception.getMessage(), exception);
         }
         return arguments;
+    }
+
+    private void validateEngineRequest() throws IOException {
+        String context = getIntent().getStringExtra("engineContext");
+        String version = getIntent().getStringExtra("engineVersion");
+        if (!"standard".equals(context) || !"4.7.1".equals(version)) {
+            throw new IOException("This plugin requires Godot standard/4.7.1");
+        }
+    }
+
+    private void appendConfiguredArguments(List<String> arguments) throws IOException {
+        String encoded = getIntent().getStringExtra("options");
+        if (encoded == null || encoded.trim().isEmpty()) return;
+        try {
+            JSONArray configured = new JSONObject(encoded).optJSONArray("commandLine");
+            if (configured == null) return;
+            for (int index = 0; index < configured.length(); index++) {
+                String argument = configured.getString(index);
+                if (argument.indexOf('\u0000') >= 0) throw new IOException("Godot argument contains NUL");
+                arguments.add(argument);
+            }
+        } catch (JSONException exception) {
+            throw new IOException("Godot options.commandLine must be a string array", exception);
+        }
     }
 
     private File gameRoot() throws IOException {

@@ -4,6 +4,9 @@ This separately installable enginehost plugin embeds the official Godot Android
 library `org.godotengine:godot:4.7.1.stable`. It accepts a live game folder and
 runs either an unpacked `project.godot` project or a selected `.pck`/`.zip`
 through Godot's documented `--path` / `--main-pack` command line.
+Additional engine settings may be passed as a string array in
+`options.commandLine`; they are appended after the plugin-selected project or
+pack argument.
 
 The capability is intentionally exact. Godot 3.x and other 4.x runtime builds
 belong in co-installable plugin versions with their own explicit declarations.
